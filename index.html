@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111310" />
+    <meta
+      name="description"
+      content="Discover a considered edit of watches, selected for everyday character and lasting style. Shop the ROLEX watch collection in Iraq."
+    />
+    <meta property="og:title" content="ROLEX — The Watch Edit" />
+    <meta
+      property="og:description"
+      content="A considered collection of watches, selected for every day and every occasion."
+    />
+    <meta property="og:type" content="website" />
+    <title>ROLEX — The Watch Edit</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="catalog.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement">
+      <span class="announcement-mark">✦</span
+      ><span data-i18n="announcement"
+        >A considered collection, chosen for you</span
+      ><span class="announcement-mark">✦</span>
+    </div>
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="ROLEX home"
+        ><span class="wordmark-crown">♛</span><span>ROLEX</span
+        ><small data-i18n="boutique">WATCH BOUTIQUE</small></a
+      >
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#home" data-i18n="navHome">Home</a>
+        <a href="#collection" data-i18n="navCollection">Collection</a>
+        <a href="#about" data-i18n="navAbout">Our story</a>
+        <a href="#contact" data-i18n="navContact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button
+          class="quiet-button"
+          id="language-toggle"
+          type="button"
+          aria-label="Change language"
+        >
+          کوردی
+        </button>
+        <button
+          class="icon-button theme-button"
+          id="theme-toggle"
+          type="button"
+          aria-label="Change theme"
+        >
+          <span aria-hidden="true" id="theme-icon">☼</span>
+        </button>
+        <button
+          class="icon-button bag-button"
+          id="cart-open"
+          type="button"
+          aria-label="Open shopping bag"
+        >
+          <span aria-hidden="true">◌</span
+          ><span class="bag-label" data-i18n="bag">Bag</span
+          ><span class="bag-count" id="cart-count">0</span>
+        </button>
+        <button
+          class="admin-link"
+          id="admin-open"
+          type="button"
+          data-i18n="admin"
+        >
+          Admin
+        </button>
+        <button
+          class="mobile-menu"
+          id="mobile-menu"
+          type="button"
+          aria-label="Open menu"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero section-shell" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span
+            ><span data-i18n="heroEyebrow">THE ART OF EVERY MOMENT</span>
+          </p>
+          <h1 data-i18n="heroTitle">Time, <em>beautifully</em> considered.</h1>
+          <p class="hero-description" data-i18n="heroDescription">
+            Discover a distinctive edit of watches, selected to bring a little
+            more meaning to every moment.
+          </p>
+          <a class="button button-gold" href="#collection"
+            ><span data-i18n="discoverCollection">Discover the collection</span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <div class="hero-caption">
+            <span class="caption-rule"></span
+            ><span data-i18n="heroCaption"
+              >A personal point of view on time</span
+            >
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-halo"></div>
+          <div class="hero-image-frame">
+            <img id="hero-image" src="" alt="" fetchpriority="high" />
+          </div>
+          <div class="hero-stamp">
+            <span>ROLEX</span><small data-i18n="since">A WATCH EDIT</small>
+          </div>
+          <div class="hero-vertical-note" data-i18n="heroVertical">
+            CURATED WITH INTENTION
+          </div>
+          <span class="hero-spark hero-spark-one">✦</span
+          ><span class="hero-spark hero-spark-two">✧</span>
+        </div>
+        <div class="hero-index">
+          <span>01</span><span class="index-line"></span><span>03</span>
+        </div>
+      </section>
+
+      <section class="value-strip section-shell" aria-label="Shop details">
+        <div>
+          <span class="value-icon">✧</span
+          ><span data-i18n="valueOne">A considered edit</span>
+        </div>
+        <div>
+          <span class="value-icon">◈</span
+          ><span data-i18n="valueTwo">Cash on delivery</span>
+        </div>
+        <div>
+          <span class="value-icon">↗</span
+          ><span data-i18n="valueThree">Order directly on WhatsApp</span>
+        </div>
+      </section>
+
+      <section
+        class="section-shell section-block featured-section"
+        id="featured"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span
+              ><span data-i18n="featuredEyebrow">THE EDIT</span>
+            </p>
+            <h2 data-i18n="featuredTitle">Featured watches</h2>
+          </div>
+          <a class="text-link" href="#collection"
+            ><span data-i18n="viewAll">View all pieces</span
+            ><span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div
+          class="product-grid product-grid-featured"
+          id="featured-grid"
+        ></div>
+      </section>
+
+      <section class="collection-band">
+        <div class="section-shell collection-band-inner">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span
+              ><span data-i18n="collectionEyebrow"
+                >THE COMPLETE COLLECTION</span
+              >
+            </p>
+            <h2 data-i18n="collectionTitle">Find your <em>signature.</em></h2>
+            <p data-i18n="collectionDescription">
+              Explore the full selection and find the watch that feels like
+              yours.
+            </p>
+          </div>
+          <a
+            class="circle-link"
+            href="#collection"
+            aria-label="Browse collection"
+            ><span>↘</span></a
+          >
+        </div>
+      </section>
+
+      <section
+        class="section-shell section-block collection-section"
+        id="collection"
+      >
+        <div class="section-heading collection-heading">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span
+              ><span data-i18n="allPiecesEyebrow">THE ROLEX SELECTION</span>
+            </p>
+            <h2 data-i18n="allPiecesTitle">Our collection</h2>
+            <p class="section-subtitle" data-i18n="allPiecesSubtitle">
+              A distinctive watch for every point of view.
+            </p>
+          </div>
+          <div class="collection-tools">
+            <label class="search-field"
+              ><span aria-hidden="true">⌕</span
+              ><input
+                id="search-input"
+                type="search"
+                data-i18n-placeholder="search"
+                placeholder="Search watches"
+                autocomplete="off"
+            /></label>
+            <label class="sort-field"
+              ><span class="sr-only" data-i18n="sort">Sort</span
+              ><select id="sort-select">
+                <option value="featured" data-i18n="sortFeatured">
+                  Featured
+                </option>
+                <option value="price-low" data-i18n="sortPriceLow">
+                  Price: low to high
+                </option>
+                <option value="price-high" data-i18n="sortPriceHigh">
+                  Price: high to low
+                </option>
+                <option value="name" data-i18n="sortName">Name</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div class="filter-row" id="filter-row">
+          <button
+            type="button"
+            class="filter-chip active"
+            data-filter="all"
+            data-i18n="filterAll"
+          >
+            All watches
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            data-filter="women"
+            data-i18n="filterWomen"
+          >
+            Women''s selection
+          </button>
+          <span class="results-count" id="results-count"></span>
+        </div>
+        <div class="product-grid" id="collection-grid"></div>
+      </section>
+
+      <section
+        class="shelf-section section-shell section-block"
+        id="bestsellers"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span
+              ><span data-i18n="bestsellersEyebrow">THE MOST LOVED</span>
+            </p>
+            <h2 data-i18n="bestsellersTitle">Best sellers</h2>
+          </div>
+          <span class="shelf-note" data-i18n="bestsellersNote"
+            >Chosen by our customers</span
+          >
+        </div>
+        <div class="product-grid product-grid-shelf" id="bestseller-grid"></div>
+        <p
+          class="shelf-empty"
+          id="bestseller-empty"
+          data-i18n="bestsellersEmpty"
+        >
+          Customer favourites will appear here as orders come in.
+        </p>
+      </section>
+
+      <section
+        class="arrival-section section-shell section-block"
+        id="new-arrivals"
+      >
+        <div class="arrival-panel">
+          <div class="arrival-copy">
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span
+              ><span data-i18n="arrivalsEyebrow">JUST ADDED</span>
+            </p>
+            <h2 data-i18n="arrivalsTitle">New arrivals</h2>
+            <p data-i18n="arrivalsDescription">
+              Fresh finds, added to the collection.
+            </p>
+            <a class="text-link" href="#collection"
+              ><span data-i18n="explorePieces">Explore all pieces</span
+              ><span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="arrival-products" id="arrival-grid"></div>
+          <p
+            class="shelf-empty arrival-empty"
+            id="arrival-empty"
+            data-i18n="arrivalsEmpty"
+          >
+            New additions will be featured here.
+          </p>
+        </div>
+      </section>
+
+      <section class="story-section" id="about">
+        <div class="story-ornament" aria-hidden="true">R</div>
+        <div class="story-content section-shell">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span
+            ><span data-i18n="storyEyebrow">A NOTE ON TIME</span>
+          </p>
+          <h2 data-i18n="storyTitle">The details make <em>the moment.</em></h2>
+          <p data-i18n="storyText">
+            A considered selection of watches, chosen for their character,
+            colour and the way they make a moment feel your own.
+          </p>
+          <a class="text-link" href="#collection"
+            ><span data-i18n="storyLink">Find your next favourite</span
+            ><span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="story-image">
+          <img id="story-image" src="" alt="" loading="lazy" />
+        </div>
+      </section>
+
+      <section class="contact-section section-shell" id="contact">
+        <div class="contact-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span
+            ><span data-i18n="contactEyebrow">WE''RE HERE TO HELP</span>
+          </p>
+          <h2 data-i18n="contactTitle">A little more <em>personal.</em></h2>
+          <p data-i18n="contactText">
+            Questions about a piece? Get in touch and we will be happy to help
+            you choose.
+          </p>
+        </div>
+        <a
+          class="button button-outline"
+          href="https://wa.me/9647510572447"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><span data-i18n="chatOnWhatsapp">Chat on WhatsApp</span
+          ><span aria-hidden="true">↗</span></a
+        >
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-shell footer-top">
+        <div class="footer-brand">
+          <a class="wordmark wordmark-footer" href="#home"
+            ><span class="wordmark-crown">♛</span><span>ROLEX</span
+            ><small data-i18n="boutique">WATCH BOUTIQUE</small></a
+          >
+          <p data-i18n="footerTagline">
+            A thoughtful edit of timepieces for every day and every occasion.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h3 data-i18n="footerExplore">Explore</h3>
+          <a href="#collection" data-i18n="navCollection">Collection</a
+          ><a href="#featured" data-i18n="featuredTitle">Featured watches</a
+          ><a href="#about" data-i18n="navAbout">Our story</a>
+        </div>
+        <div class="footer-column">
+          <h3 data-i18n="footerContact">Contact</h3>
+          <a
+            href="https://wa.me/9647510572447"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="chatOnWhatsapp"
+            >Chat on WhatsApp</a
+          ><span>+964 751 057 2447</span
+          ><span data-i18n="cashDelivery">Cash on delivery</span>
+        </div>
+        <div class="footer-mark" aria-hidden="true">♛</div>
+      </div>
+      <div class="section-shell footer-bottom">
+        <span
+          >© <span id="year"></span> ROLEX.
+          <span data-i18n="rights">All rights reserved.</span></span
+        ><button type="button" id="admin-open-footer" data-i18n="storeAdmin">
+          Store administration</button
+        ><a href="#home" class="back-top"
+          ><span data-i18n="backToTop">Back to top</span> ↑</a
+        >
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="overlay" id="overlay"></div>
+    <aside
+      class="cart-drawer"
+      id="cart-drawer"
+      aria-label="Shopping bag"
+      aria-hidden="true"
+    >
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow" data-i18n="yourSelection">YOUR SELECTION</p>
+          <h2 data-i18n="bag">Shopping bag</h2>
+        </div>
+        <button
+          class="close-button"
+          id="cart-close"
+          type="button"
+          aria-label="Close bag"
+        >
+          ×
+        </button>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="drawer-footer">
+        <div class="subtotal-row">
+          <span data-i18n="subtotal">Subtotal</span
+          ><strong id="cart-subtotal"></strong>
+        </div>
+        <p class="drawer-note" data-i18n="deliveryCalculated">
+          Delivery details confirmed when we contact you.
+        </p>
+        <button
+          class="button button-gold button-full"
+          id="checkout-open"
+          type="button"
+        >
+          <span data-i18n="proceedCheckout">Continue to checkout</span
+          ><span aria-hidden="true">↗</span></button
+        ><button
+          class="text-link drawer-continue"
+          id="continue-shopping"
+          type="button"
+          data-i18n="continueShopping"
+        >
+          Continue shopping
+        </button>
+      </div>
+    </aside>
+
+    <dialog class="site-dialog detail-dialog" id="detail-dialog">
+      <button
+        class="close-button dialog-close"
+        type="button"
+        data-close="detail"
+        aria-label="Close details"
+      >
+        ×
+      </button>
+      <div id="detail-content"></div>
+    </dialog>
+    <dialog class="site-dialog checkout-dialog" id="checkout-dialog">
+      <button
+        class="close-button dialog-close"
+        type="button"
+        data-close="checkout"
+        aria-label="Close checkout"
+      >
+        ×
+      </button>
+      <div class="dialog-intro">
+        <p class="eyebrow" data-i18n="checkoutEyebrow">A FEW DETAILS</p>
+        <h2 data-i18n="checkoutTitle">Delivery details</h2>
+        <p data-i18n="checkoutDescription">
+          Share your details and we will prepare your order for confirmation.
+        </p>
+      </div>
+      <form id="checkout-form" class="form-stack">
+        <div class="form-two">
+          <label
+            ><span data-i18n="fullName">Full name</span
+            ><input name="customer_name" required autocomplete="name" /></label
+          ><label
+            ><span data-i18n="phoneNumber">Phone number</span
+            ><input
+              name="customer_phone"
+              required
+              type="tel"
+              autocomplete="tel"
+          /></label>
+        </div>
+        <label
+          ><span data-i18n="city">City</span
+          ><input name="city" required autocomplete="address-level2"
+        /></label>
+        <label
+          ><span data-i18n="deliveryAddress">Full delivery address</span
+          ><textarea
+            name="address"
+            required
+            rows="2"
+            autocomplete="street-address"
+          ></textarea>
+        </label>
+        <label
+          ><span data-i18n="additionalNotes"
+            >Additional notes
+            <span class="optional" data-i18n="optional">(optional)</span></span
+          ><textarea name="notes" rows="2"></textarea>
+        </label>
+        <div class="payment-note">
+          <span aria-hidden="true">◈</span>
+          <div>
+            <strong data-i18n="cashOnDelivery">Cash on delivery</strong>
+            <p data-i18n="cashOnDeliveryDescription">
+              Pay when your order arrives.
+            </p>
+          </div>
+        </div>
+        <div class="checkout-total">
+          <span data-i18n="orderTotal">Order total</span
+          ><strong id="checkout-total"></strong>
+        </div>
+        <button class="button button-gold button-full" type="submit">
+          <span data-i18n="placeOrder">Place order</span
+          ><span aria-hidden="true">↗</span>
+        </button>
+        <p class="form-privacy" data-i18n="orderPrivacy">
+          Your details are saved securely with this order.
+        </p>
+      </form>
+    </dialog>
+    <dialog class="site-dialog confirmation-dialog" id="confirmation-dialog">
+      <button
+        class="close-button dialog-close"
+        type="button"
+        data-close="confirmation"
+        aria-label="Close confirmation"
+      >
+        ×
+      </button>
+      <div class="success-mark">✓</div>
+      <p class="eyebrow" data-i18n="orderReceived">ORDER SAVED</p>
+      <h2 data-i18n="thankYou">Thank you.</h2>
+      <p data-i18n="orderNumberLabel">Your order number is</p>
+      <strong class="order-number" id="confirmation-order"></strong>
+      <p class="confirmation-note" data-i18n="whatsappReview">
+        Review the prepared WhatsApp message and press Send to share your order
+        with the boutique.
+      </p>
+      <a
+        class="button button-gold button-full whatsapp-order-link"
+        id="whatsapp-order-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        ><span data-i18n="sendWhatsapp">Review order on WhatsApp</span
+        ><span aria-hidden="true">↗</span></a
+      ><button
+        class="text-link close-confirmation"
+        type="button"
+        data-close="confirmation"
+        data-i18n="continueShopping"
+      >
+        Continue shopping
+      </button>
+    </dialog>
+    <dialog class="site-dialog admin-dialog" id="admin-dialog">
+      <button
+        class="close-button dialog-close"
+        type="button"
+        data-close="admin"
+        aria-label="Close admin"
+      >
+        ×
+      </button>
+      <div id="admin-content"></div>
+    </dialog>
+  </body>
+</html>
