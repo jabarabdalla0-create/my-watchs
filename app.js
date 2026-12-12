@@ -98,12 +98,16 @@
       orderTotal: "Order total",
       placeOrder: "Place order",
       privacy: "Your details are saved securely with this order.",
+      orderPrivacyLocal:
+        "Your details will be included in the WhatsApp message. This website does not save orders online.",
       orderSaved: "ORDER SAVED",
+      orderReady: "ORDER READY",
       thankYou: "Thank you.",
       orderNumber: "Your order number is",
       whatsappReview:
         "Review the prepared WhatsApp message and press Send to share your order with the boutique.",
       sendWhatsapp: "Review order on WhatsApp",
+      sharePhotos: "Share order + watch photo",
       itemAdded: "Added to your bag",
       itemRemoved: "Removed from your bag",
       unavailable: "This watch is no longer available.",
@@ -277,12 +281,16 @@
       placeOrder: "داواکاری تۆمار بکە",
       privacy:
         "زانیارییەکانت بە پارێزراوی لەگەڵ ئەم داواکارییەدا پاشەکەوت دەکرێن.",
+      orderPrivacyLocal:
+        "زانیارییەکانت لە پەیامی واتسئاپدا دەنێردرێن. ئەم ماڵپەڕە داواکارییەکان لەسەر ئینتەرنێت پاشەکەوت ناکات.",
       orderSaved: "داواکاری پاشەکەوت کرا",
+      orderReady: "داواکاری ئامادەیە",
       thankYou: "سوپاس.",
       orderNumber: "ژمارەی داواکارییەکەت",
       whatsappReview:
         "پەیامی ئامادەکراوی واتسئاپ ببینە و ناردن دابگرە بۆ ناردنی داواکارییەکەت.",
       sendWhatsapp: "داواکاری لە واتسئاپ ببینە",
+      sharePhotos: "وێنەی کاتژمێر و داواکاری بنێرە",
       itemAdded: "زیادکرا بۆ سەبەتە",
       itemRemoved: "لە سەبەتە لابرا",
       unavailable: "ئەم کاتژمێرە ئیتر بەردەست نییە.",
@@ -368,7 +376,9 @@
     }
   }
   function setStored(key, value) {
-    try { localStorage.setItem(key, value); } catch {}
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
   }
   const state = {
     lang: getStored("rolex-lang", "en"),
@@ -382,6 +392,8 @@
     config: { whatsapp_number: "+9647510572447", public_site_url: "" },
     adminTab: "products",
     toastTimer: null,
+    shareImageCache: new Map(),
+    pendingWhatsAppOrder: null,
   };
   function safeCart() {
     try {
@@ -668,6 +680,9 @@
     const p = state.products.find((x) => x.id === id);
     if (!p || p.active === false) return showToast(t("unavailable"));
     state.cart[id] = Math.min(99, (Number(state.cart[id]) || 0) + 1);
+    // Prepare the original image in advance so mobile browsers can attach it
+    // through the system share sheet after checkout.
+    preloadShareImage(p).catch(() => {});
     persistCart();
     showToast(t("itemAdded"));
   }
@@ -724,17 +739,126 @@
   }
   function openCheckout() {
     if (!cartEntries().length) return showToast(t("emptyCheckout"));
+    cartEntries().forEach((entry) =>
+      preloadShareImage(entry.product).catch(() => {}),
+    );
     setCartOpen(false);
     $("#checkout-total").textContent = price(cartTotal());
     $("#checkout-dialog").showModal();
   }
+  const PUBLIC_SHOP_BASE = "https://jabarabdalla0-create.github.io/my-watchs/";
+
   function imagePublicUrl(path) {
-    const base = (state.config.public_site_url || "").replace(/\/+$/, "");
-    return base
-      ? base + "/" + String(path).split("/").map(encodeURIComponent).join("/")
-      : "";
+    const imagePath = String(path || "").trim();
+    if (!imagePath) return "";
+
+    // Localhost URLs only work on the customer's own device. Convert local
+    // product paths to the public GitHub Pages address used by this shop.
+    if (/^https?:\/\//i.test(imagePath)) {
+      try {
+        const parsed = new URL(imagePath);
+        if (["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname)) {
+          let localPath = decodeURIComponent(parsed.pathname).replace(
+            /^\/+/,
+            "",
+          );
+          const repoFolder = "my-watchs/";
+          const repoIndex = localPath.indexOf(repoFolder);
+          if (repoIndex >= 0)
+            localPath = localPath.slice(repoIndex + repoFolder.length);
+          return new URL(localPath, PUBLIC_SHOP_BASE).href;
+        }
+        return imagePath;
+      } catch {
+        return imagePath;
+      }
+    }
+
+    // Product images committed to the GitHub repository are publicly
+    // reachable, even when the store is being previewed from localhost.
+    return new URL(imagePath.replace(/^\/+/, ""), PUBLIC_SHOP_BASE).href;
   }
-  function whatsappUrl(order, form) {
+
+  function preloadShareImage(item) {
+    const imageUrl = imagePublicUrl(item && item.image);
+    if (!imageUrl)
+      return Promise.reject(new Error("Product image URL is missing."));
+    if (state.shareImageCache.has(imageUrl))
+      return state.shareImageCache.get(imageUrl);
+
+    const pendingFile = fetch(imageUrl, { mode: "cors", cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok)
+          throw new Error("Could not load product image: " + imageUrl);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (typeof File === "undefined")
+          throw new Error("File sharing is not supported in this browser.");
+        const safeName =
+          String((item && item.title) || "watch")
+            .replace(/[^a-z0-9_-]+/gi, "-")
+            .replace(/^-+|-+$/g, "") || "watch";
+        const extension =
+          blob.type === "image/png"
+            ? "png"
+            : blob.type === "image/webp"
+              ? "webp"
+              : "jpg";
+        return new File([blob], safeName + "." + extension, {
+          type: blob.type || "image/jpeg",
+        });
+      });
+
+    state.shareImageCache.set(imageUrl, pendingFile);
+    pendingFile.catch(() => state.shareImageCache.delete(imageUrl));
+    return pendingFile;
+  }
+
+  function createWhatsAppOnlyOrder(customer) {
+    const entries = cartEntries();
+    if (!entries.length) throw new Error(t("emptyCheckout"));
+
+    const items = entries.map(({ product, qty }) => {
+      const itemPrice = Number(product.price) || 0;
+      return {
+        product_id: product.id,
+        title: product.title,
+        model: product.model || "",
+        description: product.description || "",
+        image: product.image,
+        price: itemPrice,
+        quantity: qty,
+        line_total: itemPrice * qty,
+      };
+    });
+
+    const total = items.reduce((sum, item) => sum + item.line_total, 0);
+    const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    return {
+      order_number: "WEB-" + stamp + "-" + suffix,
+      total,
+      items,
+      customer_name: customer.customer_name,
+      customer_phone: customer.customer_phone,
+      city: customer.city,
+      address: customer.address,
+      notes: customer.notes,
+    };
+  }
+
+  function isBackendUnavailable(error) {
+    // GitHub Pages is static hosting: its /api/orders route does not exist.
+    // Also allow WhatsApp-only checkout if the API server is temporarily offline.
+    return (
+      error?.status === 404 ||
+      error?.status === 405 ||
+      (error instanceof TypeError && /fetch|network|load/i.test(error.message))
+    );
+  }
+  function whatsappMessage(order, form) {
     const lines = [
       t("orderWaHeading"),
       "",
@@ -748,10 +872,9 @@
         "Product: " + item.title,
         "Model: " + (item.model || t("modelUnknown")),
       );
+      if (item.description) lines.push("Description: " + item.description);
       const url = imagePublicUrl(item.image);
-      lines.push(
-        "Product Image: " + (url || "Not publicly hosted yet — " + item.image),
-      );
+      lines.push("Product Image: " + (url || "Image unavailable"));
       lines.push(
         "Price: " + price(item.price),
         "Quantity: " + item.quantity,
@@ -768,6 +891,10 @@
       "Payment: Cash on delivery",
       t("pleaseConfirm"),
     );
+    return lines.join("\n");
+  }
+
+  function whatsappUrl(order, form) {
     const number = String(
       state.config.whatsapp_number || "+9647510572447",
     ).replace(/\D/g, "");
@@ -775,8 +902,50 @@
       "https://wa.me/" +
       number +
       "?text=" +
-      encodeURIComponent(lines.join("\n"))
+      encodeURIComponent(whatsappMessage(order, form))
     );
+  }
+
+  async function shareOrderWithPhotos() {
+    const pending = state.pendingWhatsAppOrder;
+    if (!pending) return false;
+
+    if (!navigator.share || !navigator.canShare) return false;
+
+    try {
+      // These image files are preloaded while the customer browses/adds items.
+      // The share sheet lets the customer choose WhatsApp and sends the photo(s)
+      // together with the order text as one share action.
+      const files = await Promise.all(
+        pending.order.items.map((item) => preloadShareImage(item)),
+      );
+      const photoCaption = [
+        "Product photo(s) for order " + pending.order.order_number,
+        "",
+        ...pending.order.items.flatMap((item) => [
+          "Product: " + item.title,
+          "Model: " + (item.model || t("modelUnknown")),
+          "Price: " + price(item.price),
+          "Quantity: " + item.quantity,
+          "",
+        ]),
+      ].join("\n");
+      const shareData = {
+        title: "JABAR Watch Order " + pending.order.order_number,
+        text: photoCaption,
+        files,
+      };
+      if (!navigator.canShare({ files })) return false;
+      await navigator.share(shareData);
+      return true;
+    } catch (error) {
+      if (error && error.name === "AbortError") return true;
+      console.warn(
+        "Native photo sharing failed; use the WhatsApp text link instead.",
+        error,
+      );
+      return false;
+    }
   }
   function openAdmin() {
     const d = $("#admin-dialog");
@@ -1146,6 +1315,25 @@
     $("#continue-shopping").addEventListener("click", () => setCartOpen(false));
     $("#overlay").addEventListener("click", () => setCartOpen(false));
     $("#checkout-open").addEventListener("click", openCheckout);
+    $("#whatsapp-order-link").addEventListener("click", async (event) => {
+      const pending = state.pendingWhatsAppOrder;
+      if (!pending) return; // keep the normal link behavior if there is no order
+
+      // If this browser supports file sharing and the product photos are ready,
+      // open the phone's share sheet. The customer chooses WhatsApp there.
+      // Otherwise the anchor continues to the prefilled wa.me text message.
+      if (!navigator.share || !navigator.canShare) return;
+      event.preventDefault();
+      const shared = await shareOrderWithPhotos();
+      if (!shared) {
+        window.open(pending.url, "_blank", "noopener,noreferrer");
+        showToast(
+          state.lang === "ckb"
+            ? "ناردنی وێنە پشتگیری ناکرێت؛ پەیامی داواکاری لە واتسئاپ دەکرێتەوە."
+            : "Photo sharing is unavailable here. Opening the WhatsApp order message instead.",
+        );
+      }
+    });
     $("#admin-open").addEventListener("click", openAdmin);
     $("#admin-open-footer").addEventListener("click", openAdmin);
     $("#mobile-menu").addEventListener("click", () =>
@@ -1253,7 +1441,12 @@
       e.preventDefault();
       const form = e.currentTarget;
       const submit = form.querySelector("[type=submit]");
+      if (submit.disabled) return;
       submit.disabled = true;
+
+      // Open a temporary tab immediately during the user's click. Browsers
+      // often block popups opened only after an awaited network request.
+      let whatsappTab = null;
       try {
         const fd = new FormData(form);
         const customer = {
@@ -1263,31 +1456,90 @@
           address: String(fd.get("address") || "").trim(),
           notes: String(fd.get("notes") || "").trim(),
         };
+
         if (
           !customer.customer_name ||
           !customer.customer_phone ||
           !customer.city ||
           !customer.address
-        )
+        ) {
           throw new Error(t("errorName"));
-        const items = cartEntries().map((x) => ({
+        }
+
+        const entries = cartEntries();
+        if (!entries.length) throw new Error(t("emptyCheckout"));
+
+        const items = entries.map((x) => ({
           product_id: x.product.id,
           quantity: x.qty,
         }));
-        const order = await api("/api/orders", {
-          method: "POST",
-          body: JSON.stringify({ customer, items }),
-        });
+
+        // The popup is reserved before awaiting fetch so mobile Safari and
+        // desktop browsers are more likely to allow WhatsApp to open.
+        whatsappTab = window.open("about:blank", "_blank");
+
+        let order;
+        let savedToDatabase = true;
+        try {
+          order = await api("/api/orders", {
+            method: "POST",
+            body: JSON.stringify({ customer, items }),
+          });
+        } catch (backendError) {
+          if (!isBackendUnavailable(backendError)) throw backendError;
+          // GitHub Pages cannot run the Python API. Still let the customer
+          // complete a WhatsApp order using the actual catalogue/cart data.
+          order = createWhatsAppOnlyOrder(customer);
+          savedToDatabase = false;
+        }
+
+        const message = whatsappMessage(order, customer);
         const wa = whatsappUrl(order, customer);
+        state.pendingWhatsAppOrder = { order, customer, message, url: wa };
+        // Warm up image files before the customer taps the photo-sharing button.
+        // Failed image downloads do not block the text-only WhatsApp order.
+        await Promise.allSettled(
+          order.items.map((item) => preloadShareImage(item)),
+        );
+        $("#confirmation-order").textContent = order.order_number;
+        $("#whatsapp-order-link").href = wa;
+        const whatsappButtonText = $("#whatsapp-order-link").querySelector(
+          "[data-i18n='sendWhatsapp']",
+        );
+        if (whatsappButtonText)
+          whatsappButtonText.textContent = t("sharePhotos");
+
+        const statusLabel = $("#confirmation-dialog [data-i18n='orderSaved']");
+        if (statusLabel) {
+          statusLabel.textContent = savedToDatabase
+            ? t("orderSaved")
+            : t("orderReady");
+        }
+
+        // Clear the bag only after the message has been successfully created.
         state.cart = {};
         persistCart();
         form.reset();
         closeDialog("checkout");
-        $("#confirmation-order").textContent = order.order_number;
-        $("#whatsapp-order-link").href = wa;
         $("#confirmation-dialog").showModal();
-        await loadProducts();
+
+        if (whatsappTab && !whatsappTab.closed) {
+          whatsappTab.location.href = wa;
+        } else {
+          // If the browser blocks the new tab, the confirmation dialog keeps
+          // a visible WhatsApp link the customer can tap manually.
+          showToast(
+            state.lang === "ckb"
+              ? "تکایە دوگمەی واتسئاپ دابگرە بۆ ناردنی داواکارییەکەت."
+              : "Tap the WhatsApp button to send your order.",
+          );
+        }
+
+        if (savedToDatabase) {
+          await loadProducts();
+        }
       } catch (err) {
+        if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
         showToast(err.message || t("requestFailed"));
       } finally {
         submit.disabled = false;
@@ -1343,18 +1595,23 @@
         api("/api/products"),
         api("/api/config"),
       ]);
-      state.products = Array.isArray(catalog.products) && catalog.products.length
-        ? catalog.products
-        : Array.isArray(window.ROLEX_CATALOG)
-          ? window.ROLEX_CATALOG
-          : [];
+      state.products =
+        Array.isArray(catalog.products) && catalog.products.length
+          ? catalog.products
+          : Array.isArray(window.ROLEX_CATALOG)
+            ? window.ROLEX_CATALOG
+            : [];
       state.config = Object.assign(state.config, config);
       renderAll();
     } catch (err) {
-      state.products = Array.isArray(window.ROLEX_CATALOG) ? window.ROLEX_CATALOG : [];
+      state.products = Array.isArray(window.ROLEX_CATALOG)
+        ? window.ROLEX_CATALOG
+        : [];
       state.config = Object.assign(state.config, {
         public_site_url: "",
       });
+      const privacyNote = $("#checkout-form [data-i18n='orderPrivacy']");
+      if (privacyNote) privacyNote.textContent = t("orderPrivacyLocal");
       if (state.products.length) {
         renderAll();
       } else {
